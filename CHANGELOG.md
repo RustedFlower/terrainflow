@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-27
+
 ### Added
 
 - Repository, homepage and issue tracker links in `package.json`.
@@ -21,6 +23,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - CI now uses `actions/checkout@v7` and `actions/setup-node@v7`, which run on
   the current runner Node version.
+- Test suite expanded to 36 tests (adds `pathCost` and clearance coverage).
 
 ## [0.1.0] — 2026-12-27
 
