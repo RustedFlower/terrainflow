@@ -40,5 +40,13 @@
     "terrain",
     "gamedev"
   ],
+  "homepage": "https://github.com/RustedFlower/terrainflow#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RustedFlower/terrainflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RustedFlower/terrainflow/issues"
+  },
   "sideEffects": false
 }
