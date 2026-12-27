@@ -39,6 +39,11 @@ export declare const MIN_ENTER_COST: Int32Array;
 export declare function assertMoveType(moveType: number): void;
 export declare function enterCost(moveType: number, terrainId: number): number;
 export declare function stepCost(cellCost: number, diagonal: boolean): number;
+export declare function pathCost(
+  grid: NavGrid,
+  moveType: number,
+  path: Cell[],
+): number;
 
 export declare const DIR_X: Int8Array;
 export declare const DIR_Y: Int8Array;

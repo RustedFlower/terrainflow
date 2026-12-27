@@ -136,6 +136,10 @@ Direction indices are fixed: `0 E, 1 NE, 2 N, 3 NW, 4 W, 5 SW, 6 S, 7 SE`
 `COST_SCALE` (1000), `DIAGONAL_RATIO` (1414), `IMPASSABLE` (0), `UNREACHABLE`,
 `MIN_ENTER_COST`, `enterCost(moveType, terrainId)`, `stepCost(cellCost, diagonal)`.
 
+`pathCost(grid, moveType, path)` sums the integer cost of a route (the start
+cell is free) and throws `RangeError` when the route jumps, repeats a cell, or
+enters terrain the movement class cannot use.
+
 `UNREACHABLE` is `0x3fffffff`, far below `2^31 - 1`, so adding a few cell costs
 to it can never wrap around.
 
@@ -177,9 +181,9 @@ Reproduce with `npm run bench`.
 npm test
 ```
 
-28 tests cover the speed table, enter costs, diagonal rounding, no-corner-cutting,
-water/hover/cliff rules, path cost equality between A* and flow fields, snapshot
-behaviour, boundary handling, and cross-run determinism.
+31 tests cover the speed table, enter costs, diagonal rounding, no-corner-cutting,
+water/hover/cliff rules, path cost equality between A* and flow fields, `pathCost`
+validation, snapshot behaviour, boundary handling, and cross-run determinism.
 
 ## Limitations and roadmap
 
