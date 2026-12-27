@@ -12,6 +12,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Dependabot configuration for GitHub Actions (`.github/dependabot.yml`).
 - `pathCost(grid, moveType, path)` helper that sums the integer cost of a route
   and rejects non-adjacent, repeated or impassable cells.
+- Clearance-aware routing: `NavGrid.clearanceAt(moveType, x, y)` and an optional
+  `{ radius }` argument on `findPath` and `computeFlowField`, so units wider
+  than one cell only use routes whose square footprint fits. Flow fields expose
+  the `radius` they were built for. Closes #2.
 
 ### Changed
 

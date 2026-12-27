@@ -56,6 +56,11 @@ export interface Cell {
   y: number;
 }
 
+export interface PathOptions {
+  /** Unit radius in cells; cells need clearance >= radius + 1. Default 0. */
+  radius?: number;
+}
+
 export declare class FlowField {
   readonly width: number;
   readonly height: number;
@@ -63,6 +68,7 @@ export declare class FlowField {
   readonly dirs: Uint8Array;
   readonly goal: Cell;
   readonly moveType: number;
+  readonly radius: number;
   costAt(x: number, y: number): number;
   isReachable(x: number, y: number): boolean;
   next(x: number, y: number): Cell | null;
@@ -79,8 +85,18 @@ export declare class NavGrid {
   setTerrain(x: number, y: number, terrainId: number): void;
   isPassable(moveType: number, x: number, y: number): boolean;
   enterCostAt(moveType: number, x: number, y: number): number;
-  findPath(start: Cell, goal: Cell, moveType: number): Cell[] | null;
-  computeFlowField(goal: Cell, moveType: number): FlowField;
+  clearanceAt(moveType: number, x: number, y: number): number;
+  findPath(
+    start: Cell,
+    goal: Cell,
+    moveType: number,
+    options?: PathOptions,
+  ): Cell[] | null;
+  computeFlowField(
+    goal: Cell,
+    moveType: number,
+    options?: PathOptions,
+  ): FlowField;
 }
 
 export declare class MinHeap {

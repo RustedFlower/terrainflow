@@ -4,6 +4,7 @@ Deterministic flow-field and A* pathfinding for RTS armies on heterogeneous terr
 
 - **Terrain-aware.** Four ground movement classes (`wheeled`, `tracked`, `legged`, `hover`) with a per-terrain speed table, so a wheeled unit and a tracked unit are routed differently across the same map.
 - **Built for many units.** Compute one flow field per goal and let every unit heading there read its next step from the same typed arrays, instead of running one search per unit.
+- **Footprint-aware.** Pass `{ radius }` to route wide units only through cells whose whole square footprint is open.
 - **Deterministic by construction.** Integer costs, fixed neighbour order, total tie-breaking. The same grid and the same query produce the same result on every run and platform.
 - **Zero dependencies.** Plain ESM, runs in Node and the browser. Tests use the built-in `node:test` runner.
 
@@ -107,13 +108,34 @@ copies the input, so later edits to the source array do not leak into it.
 | `setTerrain(x, y, id)` | — | affects future queries; existing flow fields keep their snapshot |
 | `isPassable(moveType, x, y)` | boolean | out of bounds is `false` |
 | `enterCostAt(moveType, x, y)` | integer | `0` when impassable or out of bounds |
-| `findPath(start, goal, moveType)` | `{x, y}[] \| null` | optimal A* route including both ends |
-| `computeFlowField(goal, moveType)` | `FlowField` | one Dijkstra sweep for the whole grid |
+| `findPath(start, goal, moveType, options?)` | `{x, y}[] \| null` | optimal A* route including both ends; `options.radius` for footprint |
+| `computeFlowField(goal, moveType, options?)` | `FlowField` | one Dijkstra sweep for the whole grid; `options.radius` for footprint |
+| `clearanceAt(moveType, x, y)` | integer | footprint budget: `0` impassable, `k` supports radius `k - 1` |
 
 Movement rules: 8-directional; a diagonal step is allowed only when both
 orthogonal neighbours are passable (no slipping past corners); the cost of a
 step is the enter cost of its destination cell; the start cell is free and
 must be passable, otherwise `findPath` returns `null`.
+
+### Unit radius and clearance
+
+A unit with `radius: 1` occupies a 3×3 square around its cell, so it may only
+stand where every cell in that square is passable and inside the grid:
+
+```js
+// cell (3, 1) touches a cliff, so clearance is 1 — a point unit can use it,
+// a radius-1 unit cannot.
+grid.clearanceAt(MoveType.WHEELED, 3, 1); // 1
+
+const wide = grid.findPath(start, goal, MoveType.WHEELED, { radius: 1 });
+const field = grid.computeFlowField(goal, MoveType.WHEELED, { radius: 1 });
+field.radius; // 1
+```
+
+Clearance is computed lazily per movement type and invalidated by
+`setTerrain`. In a radius-aware flow field, cells below the required clearance
+stay `UNREACHABLE`, and diagonal moves require both orthogonal neighbours to
+meet the same clearance.
 
 ### `FlowField`
 
@@ -121,7 +143,7 @@ must be passable, otherwise `findPath` returns `null`.
 | ------ | ----------- |
 | `costs` | `Int32Array` — exact cost to the goal per cell, `UNREACHABLE` for none |
 | `dirs` | `Uint8Array` — direction index to the next cell, `255` for none |
-| `goal`, `moveType`, `width`, `height` | metadata |
+| `goal`, `moveType`, `radius`, `width`, `height` | metadata |
 | `costAt(x, y)` | cost, or `UNREACHABLE` out of bounds |
 | `isReachable(x, y)` | boolean |
 | `next(x, y)` | `{x, y}` next cell, or `null` at the goal / unreachable cells |
@@ -181,16 +203,17 @@ Reproduce with `npm run bench`.
 npm test
 ```
 
-31 tests cover the speed table, enter costs, diagonal rounding, no-corner-cutting,
-water/hover/cliff rules, path cost equality between A* and flow fields, `pathCost`
-validation, snapshot behaviour, boundary handling, and cross-run determinism.
+36 tests cover the speed table, enter costs, diagonal rounding, no-corner-cutting,
+water/hover/cliff rules, clearance budgets and radius-aware routing, path cost
+equality between A* and flow fields, `pathCost` validation, snapshot behaviour,
+boundary handling, and cross-run determinism.
 
 ## Limitations and roadmap
 
 Being honest about what this is **not** yet:
 
-- **Grid only, no clearance.** Units are points; there is no unit radius, body
-  size, or formation footprint.
+- **Square footprints only.** Clearance is a Chebyshev (square) radius; circular
+  footprints and formation widths are not modelled.
 - **No hierarchical search.** A* and Dijkstra are flat over the grid. Maps much
   larger than ~256×256 will want HPA* or a coarse graph.
 - **Static terrain.** Dynamic obstacles and per-tick terrain changes need a
@@ -199,8 +222,8 @@ Being honest about what this is **not** yet:
   following the same field can overlap.
 - **Ice acceleration** is not modelled (only its speed multiplier).
 
-Planned, roughly in order: clearance/radius-aware fields, incremental field
-repair, hierarchical pathfinding, WASM build, deterministic replay fixtures.
+Planned, roughly in order: incremental field repair, hierarchical pathfinding,
+WASM build, deterministic replay fixtures.
 
 ## Contributing
 

@@ -20,14 +20,16 @@ export class FlowField {
    * @param {Uint8Array} dirs
    * @param {{x: number, y: number}} goal
    * @param {number} moveType
+   * @param {number} [radius] unit radius the field was built for (0 = point unit)
    */
-  constructor(width, height, costs, dirs, goal, moveType) {
+  constructor(width, height, costs, dirs, goal, moveType, radius = 0) {
     this.width = width;
     this.height = height;
     this.costs = costs;
     this.dirs = dirs;
     this.goal = { x: goal.x, y: goal.y };
     this.moveType = moveType;
+    this.radius = radius;
   }
 
   /** Cost from (x, y) to the goal, or UNREACHABLE. */
