@@ -1,0 +1,33 @@
+name: Bug report
+description: Something is wrong with a path or a flow field
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A minimal grid (rows of terrain ids) is the most
+        useful thing you can include.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the grid, the query, the expected result and the actual result.
+      placeholder: |
+        grid: [[1, 1, 3], ...]
+        findPath({x:0,y:0}, {x:4,y:1}, MoveType.WHEELED)
+        expected: ...
+        actual: ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: terrainflow version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime
+      placeholder: Node 22 / browser / engine

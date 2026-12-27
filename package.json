@@ -1,0 +1,44 @@
+{
+  "name": "terrainflow",
+  "version": "0.1.0",
+  "description": "Deterministic flow-field and A* pathfinding for large RTS armies on heterogeneous terrain.",
+  "license": "MIT",
+  "type": "module",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./terrain": {
+      "types": "./src/index.d.ts",
+      "default": "./src/terrain.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "bench": "node bench/benchmark.mjs",
+    "demo": "node examples/ascii.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "rts",
+    "pathfinding",
+    "flow-field",
+    "a-star",
+    "grid",
+    "deterministic",
+    "terrain",
+    "gamedev"
+  ],
+  "sideEffects": false
+}
