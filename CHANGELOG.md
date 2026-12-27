@@ -10,6 +10,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Repository, homepage and issue tracker links in `package.json`.
 - Dependabot configuration for GitHub Actions (`.github/dependabot.yml`).
+- `pathCost(grid, moveType, path)` helper that sums the integer cost of a route
+  and rejects non-adjacent, repeated or impassable cells.
 
 ### Changed
 

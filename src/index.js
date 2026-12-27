@@ -19,3 +19,4 @@ export { DIR_X, DIR_Y, NO_DIR, isDiagonal, opposite } from './directions.js';
 export { FlowField } from './flowfield.js';
 export { NavGrid } from './grid.js';
 export { MinHeap } from './heap.js';
+export { pathCost } from './pathcost.js';
