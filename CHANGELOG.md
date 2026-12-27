@@ -9,6 +9,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Repository, homepage and issue tracker links in `package.json`.
+- Dependabot configuration for GitHub Actions (`.github/dependabot.yml`).
+
+### Changed
+
+- CI now uses `actions/checkout@v7` and `actions/setup-node@v7`, which run on
+  the current runner Node version.
 
 ## [0.1.0] — 2026-12-27
 
