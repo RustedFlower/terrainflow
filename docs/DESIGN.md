@@ -85,7 +85,28 @@ heap ordered by `(cost, 0, cellIndex)`. When several neighbours give the same
 cost, the first one relaxed (in fixed direction order) keeps the slot, so the
 direction field is reproducible.
 
-## 4. Determinism contract
+## 4. Clearance (unit radius)
+
+A unit with `radius` r may only stand on a cell whose entire (2r+1)×(2r+1)
+square is passable and inside the grid. Instead of testing that footprint per
+query, each movement type gets a lazily built clearance table:
+
+- impassable cells have clearance 0;
+- a passable cell's clearance is the Chebyshev distance to the nearest
+  impassable cell or to the outside of the grid, so `clearance >= r + 1` is
+  exactly the footprint condition;
+- the table is a multi-source BFS from impassable cells (distance 0) and
+  border cells (distance 1), O(width × height), cached per movement type and
+  cleared by `setTerrain`.
+
+`findPath(..., { radius })` and `computeFlowField(..., { radius })` expand only
+into cells meeting `clearance >= radius + 1`; diagonal moves additionally
+require both orthogonal neighbours to meet it. Cells that do not meet the
+threshold are left `UNREACHABLE` in the field, and a field records the `radius`
+it was built for. Radius 0 takes the original code path and never builds the
+clearance table.
+
+## 5. Determinism contract
 
 Given the same `terrain` array, the same `moveType`, and the same query, the
 output does not depend on:
@@ -99,18 +120,18 @@ Out of scope: parallelism, incremental updates after `setTerrain`, and
 floating-point unit positions. The engine on top of this library is
 responsible for its own fixed-point movement integration.
 
-## 5. Known limits
+## 6. Known limits
 
 - Flat grid search; no HPA*/contraction hierarchies yet.
-- Cells are points; no clearance or unit radius.
+- Clearance uses square (Chebyshev) footprints; circular footprints are not
+  modelled.
 - Static terrain only within a computed field.
 - No steering or local avoidance: a unit that reads `next()` is expected to
   move cell to cell.
 
-## 6. Future work
+## 7. Future work
 
-1. Clearance-aware fields (multi-layer by radius).
-2. Incremental repair of a field after small terrain edits.
-3. Hierarchical abstraction for very large maps.
-4. WASM build for engines that want a typed ABI.
-5. Replay fixtures to lock the determinism contract across releases.
+1. Incremental repair of a field after small terrain edits.
+2. Hierarchical abstraction for very large maps.
+3. WASM build for engines that want a typed ABI.
+4. Replay fixtures to lock the determinism contract across releases.
